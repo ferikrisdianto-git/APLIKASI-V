@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portal-karyawan-v1';
+const CACHE_NAME = 'portal-karyawan-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', event => {
