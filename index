@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https://drive.google.com https://lh3.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com;">
+  <meta name="theme-color" content="#0f172a">
+  <title>Portal Layanan Karyawan</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <style>
+    :root { --bg:#f1f5f9; --card:#ffffff; --primary:#0f172a; --accent:#2563eb; --ok:#16a34a; --warn:#d97706; --err:#dc2626; --text:#1e293b; --muted:#64748b; }
+    * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:76px; }
+    header { background:var(--primary); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:20; }
+    header h1 { margin:0; font-size:16px; font-weight:700; }
+    .badge { font-size:11px; padding:3px 8px; border-radius:99px; background:#1e293b; color:#e2e8f0; }
+    .container { max-width:540px; margin:14px auto; padding:0 12px; }
+    .card { background:var(--card); border-radius:12px; padding:16px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+    h2 { margin:0 0 12px; font-size:16px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    input, select, textarea { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; background:#fff; }
+    textarea { min-height:80px; resize:vertical; }
+    button { width:100%; padding:11px 14px; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; background:var(--accent); color:#fff; margin-top:12px; }
+    button.sec { background:#e2e8f0; color:var(--text); }
+    button.ok { background:var(--ok); }
+    button.err { background:var(--err); }
+    button:disabled { opacity:0.6; cursor:not-allowed; }
+    .row { display:flex; gap:8px; }
+    .row > * { flex:1; }
+    .hidden { display:none !important; }
+    .tabs { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #cbd5e1; display:flex; overflow-x:auto; z-index:25; }
+    .tab-btn { flex:1; min-width:68px; padding:9px 4px; font-size:11px; background:none; color:var(--muted); margin:0; border-radius:0; border-top:3px solid transparent; }
+    .tab-btn.active { color:var(--accent); border-top-color:var(--accent); font-weight:700; }
+    .touch-box { position:relative; height:140px; background:#f8fafc; border:2px dashed #94a3b8; border-radius:10px; margin-top:8px; overflow:hidden; touch-action:none; }
+    .touch-dot { position:absolute; width:42px; height:42px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; cursor:pointer; user-select:none; }
+    .touch-dot.done { background:var(--ok); }
+    .toast { position:fixed; top:60px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:8px; font-size:13px; z-index:99; box-shadow:0 4px 12px rgba(0,0,0,0.2); max-width:90%; text-align:center; }
+    .banner { background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:10px 12px; border-radius:8px; font-size:13px; margin-bottom:12px; }
+    .item { border-bottom:1px solid #e2e8f0; padding:10px 0; font-size:13px; }
+    .item:last-child { border-bottom:none; }
+    .pill { display:inline-block; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:700; background:#e2e8f0; }
+    .pill.ok { background:#dcfce7; color:#166534; }
+    .pill.err { background:#fee2e2; color:#991b1b; }
+    .pill.warn { background:#fef3c7; color:#92400e; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Portal Karyawan</h1>
+    <div id="hdrUser" style="font-size:11px;color:#94a3b8;">Belum masuk</div>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <span id="netBadge" class="badge">Online</span>
+    <span class="badge" id="verBadge">v1.0.0</span>
+  </div>
+</header>
+
+<div id="toast" class="toast hidden"></div>
+
+<div class="container">
+  <div id="outdatedBanner" class="banner hidden">
+    Versi aplikasi Anda sudah usang. <button onclick="location.reload(true)" style="margin-top:6px;">Perbarui Sekarang</button>
+  </div>
+  <div id="queueBanner" class="banner hidden"></div>
+
+  <!-- AUTH VIEW -->
+  <div id="authView">
+    <div class="card">
+      <div class="row" style="margin-bottom:10px;">
+        <button id="btnTabLogin" onclick="switchAuth('login')">Masuk</button>
+        <button id="btnTabDaftar" class="sec" onclick="switchAuth('daftar')">Daftar Pertama Kali</button>
+      </div>
+
+      <div id="formLogin">
+        <h2>Masuk Portal</h2>
+        <label>Email Karyawan</label>
+        <input type="email" id="logEmail" placeholder="nama@email.com">
+        <label>Kata Sandi</label>
+        <input type="password" id="logSandi" placeholder="Masukkan kata sandi">
+        <label>Verifikasi Sentuh Layar (Ketuk 1 → 2 → 3)</label>
+        <div id="touchLogin" class="touch-box"></div>
+        <button onclick="doLogin()">Masuk dengan Sandi</button>
+        <button id="btnBioLogin" class="sec hidden" onclick="doBiometricLogin()">Masuk Cepat dengan Sidik Jari</button>
+      </div>
+
+      <div id="formDaftar" class="hidden">
+        <h2>Pendaftaran Perangkat Pertama</h2>
+        <label>Email Karyawan (sesuai data HR)</label>
+        <input type="email" id="regEmail" placeholder="nama@email.com">
+        <label>Nomor HP Aktif (contoh: 0812... / 62812...)</label>
+        <input type="tel" id="regHp" placeholder="08xxxxxxxxxx">
+        <label>Buat Kata Sandi (min. 6 karakter)</label>
+        <input type="password" id="regSandi" placeholder="Minimal 6 karakter">
+        <label>Verifikasi Sentuh Layar (Ketuk 1 → 2 → 3)</label>
+        <div id="touchReg" class="touch-box"></div>
+        <button class="ok" onclick="doDaftar()">Daftarkan Perangkat & Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="appView" class="hidden">
+    <!-- TAB: DINAS LUAR -->
+    <div id="pane_dinas" class="pane card">
+      <h2>Rekam Dinas Luar</h2>
+      <label>Nama Ruas (Ketik / Pilih Riwayat)</label>
+      <input type="text" id="dlRuas" list="listRuas" placeholder="Contoh: Jl. Raya Kepanjen">
+      <datalist id="listRuas"></datalist>
+
+      <label>Kecamatan (Otomatis dari GPS)</label>
+      <div class="row">
+        <input type="text" id="dlKecamatan" readonly placeholder="Membaca GPS...">
+        <button type="button" class="sec" style="margin-top:0;flex:0 0 95px;" onclick="bacaGPS(true)">Refresh GPS</button>
+      </div>
+      <div id="gpsInfo" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
+
+      <label>Dinas Terkait</label>
+      <select id="dlDinas"></select>
+
+      <label>Kendaraan Operasional</label>
+      <select id="dlKendaraan"></select>
+
+      <label>Foto Bukti Lapangan (Kamera Langsung / &lt; 24 jam)</label>
+      <input type="file" id="dlFoto" accept="image/*" capture="environment">
+
+      <button class="ok" onclick="submitDinasLuar()">Kirim Rekam Dinas Luar</button>
+    </div>
+
+    <!-- TAB: REIMBURSE -->
+    <div id="pane_reimburse" class="pane card hidden">
+      <h2>Form Reimburse</h2>
+      <label>Pilih Riwayat Dinas Luar (Maks 24 jam)</label>
+      <select id="rbDinasLuar"></select>
+      <label>Keterangan Dinas Luar</label>
+      <textarea id="rbKet" placeholder="Rincian keperluan dinas luar..."></textarea>
+      <label>Total Nominal (Rp)</label>
+      <input type="number" id="rbNominal" placeholder="50000">
+      <label>Foto Nota (Maks. 10 foto)</label>
+      <input type="file" id="rbFotos" accept="image/*" multiple>
+      <button class="ok" onclick="submitReimburse()">Ajukan Reimburse</button>
+    </div>
+
+    <!-- TAB: CUTI & IZIN -->
+    <div id="pane_cuti" class="pane card hidden">
+      <h2>Pengajuan Cuti & Izin/Sakit</h2>
+      <div style="font-size:12px;margin-bottom:8px;">Sisa Jatah Cuti Anda: <strong id="lblSisaCuti">-</strong> hari</div>
+      <label>Jenis Pengajuan</label>
+      <select id="ciJenis" onchange="toggleLampiranIzin()">
+        <option value="CUTI">Cuti Tahunan (Co.Leader → HRD)</option>
+        <option value="IZIN">Izin Pribadi (Co.Leader → HRD)</option>
+        <option value="SAKIT">Sakit (Co.Leader → HRD)</option>
+      </select>
+      <div class="row">
+        <div><label>Tanggal Mulai</label><input type="date" id="ciMulai"></div>
+        <div><label>Tanggal Selesai</label><input type="date" id="ciSelesai"></div>
+      </div>
+      <label>Alasan</label>
+      <textarea id="ciAlasan" placeholder="Jelaskan alasan pengajuan..."></textarea>
+      <div id="wrapLampiranIzin" class="hidden">
+        <label>Lampiran Surat Dokter / Bukti (Opsional)</label>
+        <input type="file" id="ciFoto" accept="image/*">
+      </div>
+      <button class="ok" onclick="submitCutiIzin()">Kirim Pengajuan</button>
+    </div>
+
+    <!-- TAB: LAYANAN LAIN (RESIGN, SARAN, ADUAN, AKUN) -->
+    <div id="pane_lain" class="pane hidden">
+      <div class="card">
+        <h2>Pengajuan Resign (Minimal H-21)</h2>
+        <label>Tanggal Efektif Pengunduran Diri</label>
+        <input type="date" id="rsTanggal">
+        <label>Alasan Pengunduran Diri</label>
+        <textarea id="rsAlasan" placeholder="Alasan resign..."></textarea>
+        <button class="err" onclick="submitResign()">Kirim Pengajuan Resign</button>
+      </div>
+
+      <div class="card">
+        <h2>Saran & Masukan</h2>
+        <label>Kategori</label>
+        <select id="srKategori">
+          <option value="Operasional">Operasional Lapangan</option>
+          <option value="Fasilitas">Fasilitas & Kendaraan</option>
+          <option value="Sistem">Sistem Kerja & HRD</option>
+        </select>
+        <label>Isi Saran / Masukan</label>
+        <textarea id="srIsi" placeholder="Tuliskan saran Anda..."></textarea>
+        <button onclick="submitSaran()">Kirim Saran</button>
+      </div>
+
+      <div class="card">
+        <h2>Form Aduan</h2>
+        <label><input type="checkbox" id="adAnonim" style="width:auto;margin-right:6px;"> Kirim sebagai Anonim (Hanya Email dicatat di Sheet)</label>
+        <label>Judul Aduan</label>
+        <input type="text" id="adJudul" placeholder="Ringkasan aduan">
+        <label>Detail Aduan</label>
+        <textarea id="adIsi" placeholder="Jelaskan kronologi atau keluhan..."></textarea>
+        <label>Lampiran Foto (Opsional)</label>
+        <input type="file" id="adFoto" accept="image/*">
+        <button onclick="submitAduan()">Kirim Aduan</button>
+      </div>
+
+      <div class="card">
+        <h2>Pengaturan Akun & Perangkat</h2>
+        <label>Tambah Email Cadangan (Verifikasi No HP)</label>
+        <input type="email" id="addEmailVal" placeholder="email.lain@gmail.com">
+        <input type="tel" id="addEmailHp" placeholder="Nomor HP aktif Anda" style="margin-top:6px;">
+        <button class="sec" onclick="doTambahEmail()">Daftarkan Email Tambahan</button>
+        <button id="btnRegBio" class="sec" onclick="registerBiometric()">Aktifkan Kunci Sidik Jari (WebAuthn)</button>
+        <button class="err" onclick="doLogout()">Keluar (Logout)</button>
+      </div>
+    </div>
+
+    <!-- TAB: RIWAYAT -->
+    <div id="pane_riwayat" class="pane card hidden">
+      <div class="row" style="align-items:center;margin-bottom:8px;">
+        <h2 style="margin:0;">Riwayat & Antrean</h2>
+        <button class="sec" style="margin:0;flex:0 0 95px;" onclick="syncAll(true)">Muat Ulang</button>
+      </div>
+      <div id="riwayatList">Memuat data...</div>
+    </div>
+
+    <!-- TAB: PANEL APPROVAL -->
+    <div id="pane_approval" class="pane card hidden">
+      <h2>Panel Validasi / Approval</h2>
+      <div id="approvalList">Tidak ada pengajuan menunggu.</div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav id="bottomTabs" class="tabs hidden">
+  <button class="tab-btn active" onclick="openTab('dinas', this)">Dinas Luar</button>
+  <button class="tab-btn" onclick="openTab('reimburse', this)">Reimburse</button>
+  <button class="tab-btn" onclick="openTab('cuti', this)">Cuti/Izin</button>
+  <button class="tab-btn" onclick="openTab('lain', this)">Lainnya</button>
+  <button class="tab-btn" onclick="openTab('riwayat', this)">Riwayat</button>
+  <button id="btnTabApproval" class="tab-btn hidden" onclick="openTab('approval', this)">Approval</button>
+</nav>
+
+<script>
+const VERSI_APP = '1.0.0';
+const API_URL = 'https://script.google.com/macros/s/AKfycby_Vo2BRcPgqaByA0NJtNpkjij64b3TlqjtnBJaF23F-liJNrM1LKUzzRt5EWF8SKCE0w/exec'; // contoh: [suspicious link removed]
+
+let state = {
+  user: null,
+  deviceId: '',
+  cacheVer: '',
+  dashboard: null,
+  gps: { lat: null, lng: null, kecamatan: '', ts: 0 },
+  touch: { login: false, daftar: false },
+  pollMs: 300000
+};
+
+// ================= INDEXEDDB (DEVICE ID + ANTREAN OFFLINE) =================
+const DB_NAME = 'portal_karyawan_db';
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if (!db.objectStoreNames.contains('queue')) db.createObjectStore('queue', { keyPath: 'id' });
+    };
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+
+async function idbGet(store, key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readonly');
+    const r = key ? tx.objectStore(store).get(key) : tx.objectStore(store).getAll();
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+
+async function idbPut(store, val, key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    if (key !== undefined) tx.objectStore(store).put(val, key);
+    else tx.objectStore(store).put(val);
+    tx.oncomplete = () => res(true);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+async function idbDelete(store, key) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).delete(key);
+    tx.oncomplete = () => res(true);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+async function initDeviceId() {
+  let lsId = localStorage.getItem('pk_device_id');
+  let dbId = null;
+  try { dbId = await idbGet('kv', 'device_id'); } catch (e) {}
+  let id = lsId || dbId;
+  if (!id) {
+    id = 'DEV-' + crypto.randomUUID();
+  }
+  localStorage.setItem('pk_device_id', id);
+  try { await idbPut('kv', id, 'device_id'); } catch (e) {}
+  state.deviceId = id;
+}
+
+// ================= TANTANGAN SENTUH LAYAR & WEBAUTHN =================
+function initTouchChallenge(containerId, key) {
+  state.touch[key] = false;
+  const box = document.getElementById(containerId);
+  box.innerHTML = '';
+  let step = 1;
+  const coords = [
+    { left: '12%', top: '18%' },
+    { left: '44%', top: '52%' },
+    { left: '74%', top: '20%' }
+  ].sort(() => Math.random() - 0.5);
+
+  [1, 5, 6].forEach((num, idx) => {
+    const dot = document.createElement('div');
+    dot.className = 'touch-dot';
+    dot.textContent = num;
+    dot.style.left = coords[idx].left;
+    dot.style.top = coords[idx].top;
+    dot.onclick = () => {
+      if (num === step) {
+        dot.classList.add('done');
+        step++;
+        if (step > 3) {
+          state.touch[key] = true;
+          showToast('Verifikasi sentuh layar berhasil!');
+        }
+      } else {
+        showToast('Urutan salah, mulai dari angka 1.');
+        initTouchChallenge(containerId, key);
+      }
+    };
+    box.appendChild(dot);
+  });
+}
+
+async function registerBiometric() {
+  if (!window.PublicKeyCredential) return showToast('Perangkat/browser tidak mendukung sidik jari WebAuthn.');
+  try {
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge,
+        rp: { name: 'Portal Karyawan' },
+        user: {
+          id: new TextEncoder().encode(state.user.userId),
+          name: state.user.email,
+          displayName: state.user.nama
+        },
+        pubKeyCredParams: [{ alg: -7, type: 'public-key' }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+        timeout: 60000
+      }
+    });
+    const credId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+    localStorage.setItem('pk_bio_id', credId);
+    await apiCall({ action: 'simpanWebAuthn', userId: state.user.userId, deviceId: state.deviceId, webauthnId: credId });
+    showToast('Kunci sidik jari berhasil diaktifkan!');
+  } catch (e) {
+    showToast('Gagal mengaktifkan sidik jari: ' + e.message);
+  }
+}
+
+async function doBiometricLogin() {
+  const credId = localStorage.getItem('pk_bio_id');
+  const email = document.getElementById('logEmail').value.trim();
+  if (!credId || !email) return showToast('Masukkan email terlebih dahulu.');
+  try {
+    const rawId = Uint8Array.from(atob(credId), c => c.charCodeAt(0));
+    await navigator.credentials.get({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        allowCredentials: [{ id: rawId, type: 'public-key' }],
+        userVerification: 'required',
+        timeout: 60000
+      }
+    });
+    const res = await apiCall({
+      action: 'login', email, deviceId: state.deviceId, webauthnVerified: true
+    });
+    if (res.ok) onLoginSuccess(res.user);
+    else showToast(res.error);
+  } catch (e) {
+    showToast('Verifikasi sidik jari dibatalkan atau gagal.');
+  }
+}
+
+// ================= API & KOMUNIKASI =================
+async function apiCall(payload) {
+  payload.versi = VERSI_APP;
+  const resp = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const data = await resp.json();
+  if (data.code === 'OUTDATED') {
+    document.getElementById('outdatedBanner').classList.remove('hidden');
+  }
+  return data;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 3500);
+}
+
+// ================= AUTH FLOW =================
+function switchAuth(mode) {
+  document.getElementById('formLogin').classList.toggle('hidden', mode !== 'login');
+  document.getElementById('formDaftar').classList.toggle('hidden', mode !== 'daftar');
+  document.getElementById('btnTabLogin').classList.toggle('sec', mode !== 'login');
+  document.getElementById('btnTabDaftar').classList.toggle('sec', mode !== 'daftar');
+  if (mode === 'login') initTouchChallenge('touchLogin', 'login');
+  else initTouchChallenge('touchReg', 'daftar');
+}
+
+async function doDaftar() {
+  if (!state.touch.daftar) return showToast('Selesaikan tantangan sentuh 1 → 2 → 3 terlebih dahulu.');
+  const res = await apiCall({
+    action: 'daftarPertama',
+    email: document.getElementById('regEmail').value.trim(),
+    noHp: document.getElementById('regHp').value.trim(),
+    sandi: document.getElementById('regSandi').value,
+    deviceId: state.deviceId,
+    touchVerified: true
+  });
+  if (res.ok) onLoginSuccess(res.user);
+  else showToast(res.error);
+}
+
+async function doLogin() {
+  if (!state.touch.login) return showToast('Selesaikan tantangan sentuh 1 → 2 → 3 terlebih dahulu.');
+  const res = await apiCall({
+    action: 'login',
+    email: document.getElementById('logEmail').value.trim(),
+    sandi: document.getElementById('logSandi').value,
+    deviceId: state.deviceId,
+    touchVerified: true
+  });
+  if (res.ok) onLoginSuccess(res.user);
+  else showToast(res.error);
+}
+
+async function doTambahEmail() {
+  const res = await apiCall({
+    action: 'tambahEmail',
+    userId: state.user.userId,
+    deviceId: state.deviceId,
+    emailBaru: document.getElementById('addEmailVal').value.trim(),
+    noHp: document.getElementById('addEmailHp').value.trim(),
+    touchVerified: true
+  });
+  showToast(res.ok ? 'Email cadangan berhasil didaftarkan.' : res.error);
+}
+
+function onLoginSuccess(user) {
+  state.user = user;
+  localStorage.setItem('pk_user', JSON.stringify(user));
+  document.getElementById('authView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('bottomTabs').classList.remove('hidden');
+  document.getElementById('hdrUser').textContent = user.nama + ' (' + user.divisi + ')';
+  document.getElementById('btnTabApproval').classList.toggle('hidden', !(user.isHRD || user.isCoLeader));
+
+  const minResign = new Date();
+  minResign.setDate(minResign.getDate() + 21);
+  document.getElementById('rsTanggal').min = minResign.toISOString().split('T');
+
+  bacaGPS(false);
+  syncAll(true);
+  schedulePoll();
+}
+
+async function doLogout() {
+  localStorage.removeItem('pk_user');
+  localStorage.removeItem('pk_dashboard_cache');
+  state.user = null;
+  state.dashboard = null;
+  location.reload();
+}
+
+// ================= GPS, KOMPRESI FOTO, & VALIDASI WAKTU FOTO =================
+function bacaGPS(force) {
+  if (!navigator.geolocation) return showToast('GPS tidak didukung browser ini.');
+  document.getElementById('gpsInfo').textContent = 'Mengambil titik GPS akurat...';
+  navigator.geolocation.getCurrentPosition(async pos => {
+    state.gps.lat = pos.coords.latitude;
+    state.gps.lng = pos.coords.longitude;
+    state.gps.ts = Date.now();
+    document.getElementById('gpsInfo').textContent = 'GPS: ' + state.gps.lat.toFixed(5) + ', ' + state.gps.lng.toFixed(5);
+    try {
+      const res = await apiCall({ action: 'reverseGeocode', lat: state.gps.lat, lng: state.gps.lng });
+      if (res.ok) {
+        state.gps.kecamatan = res.kecamatan;
+        document.getElementById('dlKecamatan').value = res.kecamatan;
+      }
+    } catch (e) {}
+  }, err => {
+    document.getElementById('gpsInfo').textContent = 'Gagal membaca GPS: ' + err.message;
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: force ? 0 : 60000 });
+}
+
+function compressImageFile(file, check24h) {
+  return new Promise((res, rej) => {
+    if (check24h && file.lastModified && (Date.now() - file.lastModified > 24 * 60 * 60 * 1000)) {
+      return rej(new Error('Foto berasal dari galeri > 24 jam lalu. Harap gunakan foto kamera terbaru.'));
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 1024;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        res(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ================= ANTREAN OFFLINE & SYNC =================
+const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('pk_sync') : null;
+if (bc) bc.onmessage = () => renderRiwayat();
+
+async function enqueueAndSend(payload) {
+  payload.idPengajuan = payload.idPengajuan || ('PK-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+  payload.userId = state.user.userId;
+  payload.nama = state.user.nama;
+  payload.divisi = state.user.divisi;
+  payload.email = state.user.email;
+  payload.epochClient = Date.now();
+  payload.zonaWaktu = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta';
+
+  const item = { id: payload.idPengajuan, createdAt: Date.now(), payload };
+  await idbPut('queue', item);
+  if (bc) bc.postMessage('queue_updated');
+  showToast('Menyimpan & mengirim data...');
+  await processQueue();
+}
+
+async function processQueue() {
+  if (!navigator.onLine || !state.user) return;
+  const items = await idbGet('queue');
+  let ada24Jam = false;
+  for (const item of items) {
+    if (Date.now() - item.createdAt > 24 * 60 * 60 * 1000) ada24Jam = true;
+    try {
+      const res = await apiCall(item.payload);
+      if (res.ok || res.duplicate) {
+        await idbDelete('queue', item.id);
+        showToast(res.message || 'Data berhasil disinkronkan.');
+      } else {
+        showToast('Gagal kirim: ' + res.error);
+      }
+    } catch (e) {
+      break; // offline / jaringan putus
+    }
+  }
+  const banner = document.getElementById('queueBanner');
+  if (ada24Jam) {
+    banner.textContent = 'Peringatan: Ada antrean offline tertunda lebih dari 24 jam.';
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+  if (bc) bc.postMessage('queue_updated');
+}
+
+async function syncAll(forceFull) {
+  if (!state.user) return;
+  await processQueue();
+  try {
+    const res = await apiCall({
+      action: 'getDashboard',
+      userId: state.user.userId,
+      deviceId: state.deviceId,
+      cacheVer: state.cacheVer,
+      forceFull: !!forceFull
+    });
+    if (!res.ok) {
+      if (res.code === 'UNAUTHORIZED') doLogout();
+      return;
+    }
+    state.pollMs = 300000;
+    document.getElementById('lblSisaCuti').textContent = res.sisaCuti;
+    if (!res.unchanged) {
+      state.cacheVer = res.cacheVer;
+      state.dashboard = res;
+      localStorage.setItem('pk_dashboard_cache', JSON.stringify(res));
+      populateUI(res);
+    }
+    renderRiwayat();
+  } catch (e) {
+    state.pollMs = Math.min(state.pollMs * 2, 1800000);
+  }
+}
+
+function schedulePoll() {
+  const jitter = Math.floor(Math.random() * 30000);
+  setTimeout(() => {
+    syncAll(false).then(schedulePoll);
+  }, state.pollMs + jitter);
+}
+
+function populateUI(d) {
+  document.getElementById('listRuas').innerHTML = d.dropdowns.ruasList.map(r => `<option value="${r}">`).join('');
+  document.getElementById('dlDinas').innerHTML = d.dropdowns.dinasList.map(x => `<option value="${x}">${x}</option>`).join('');
+  document.getElementById('dlKendaraan').innerHTML = d.dropdowns.kendaraanList.map(x => `<option value="${x}">${x}</option>`).join('');
+  document.getElementById('rbDinasLuar').innerHTML = d.riwayat.dinasLuar.length
+    ? d.riwayat.dinasLuar.map(r => `<option value="${r.ID_PENGAJUAN}">${r.WAKTU_CLIENT} - ${r.NAMA_RUAS} (${r.KECAMATAN})</option>`).join('')
+    : '<option value="">Belum ada riwayat Dinas Luar</option>';
+
+  const appEl = document.getElementById('approvalList');
+  if (!d.approvalList.length) {
+    appEl.innerHTML = 'Tidak ada pengajuan menunggu validasi.';
+  } else {
+    appEl.innerHTML = d.approvalList.map(a => `
+      <div class="item">
+        <strong>[${a.tipe}] ${a.NAMA}</strong> (${a.DIVISI})<br>
+        <small>${a.TGL_MULAI || a.TGL_EFEKTIF || ''} ${a.TGL_SELESAI ? 's/d ' + a.TGL_SELESAI : ''} — ${a.ALASAN}</small>
+        <div class="row" style="margin-top:6px;">
+          <button class="ok" style="margin:0;" onclick="jawabApproval('${a.tipe}','${a.ID_PENGAJUAN}','DISETUJUI')">Setujui</button>
+          <button class="err" style="margin:0;" onclick="jawabApproval('${a.tipe}','${a.ID_PENGAJUAN}','DITOLAK')">Tolak</button>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+async function renderRiwayat() {
+  const el = document.getElementById('riwayatList');
+  const queue = await idbGet('queue');
+  let html = '';
+  if (queue.length) {
+    html += `<div class="banner"><strong>Antrean Offline (${queue.length}):</strong> Menunggu koneksi untuk dikirim.</div>`;
+  }
+  const d = state.dashboard;
+  if (!d) { el.innerHTML = html + 'Belum ada data.'; return; }
+
+  const addSection = (title, rows, statusKey, descFn) => {
+    if (!rows.length) return;
+    html += `<h3 style="font-size:13px;margin:12px 0 4px;">${title}</h3>`;
+    rows.slice(0, 8).forEach(r => {
+      const st = String(r[statusKey] || 'TERCATAT');
+      const cls = st.includes('SETUJU') || st === 'TERCATAT' ? 'ok' : (st.includes('TOLAK') ? 'err' : 'warn');
+      html += `<div class="item"><span class="pill ${cls}">${st}</span> ${descFn(r)}</div>`;
+    });
+  };
+  addSection('Dinas Luar', d.riwayat.dinasLuar, 'STATUS', r => `${r.NAMA_RUAS} (${r.KECAMATAN})`);
+  addSection('Reimburse', d.riwayat.reimburse, 'STATUS', r => `Rp ${Number(r.NOMINAL).toLocaleString('id-ID')} - ${r.KETERANGAN_DINAS_LUAR}`);
+  addSection('Cuti', d.riwayat.cuti, 'STATUS_FINAL', r => `${r.TGL_MULAI} s/d ${r.TGL_SELESAI} (${r.ATASAN_TUJUAN})`);
+  addSection('Izin/Sakit', d.riwayat.izinSakit, 'STATUS_FINAL', r => `${r.JENIS}: ${r.TGL_MULAI}`);
+  addSection('Resign', d.riwayat.resign, 'STATUS', r => `Efektif: ${r.TGL_EFEKTIF}`);
+  el.innerHTML = html || 'Belum ada riwayat pengajuan.';
+}
+
+// ================= SUBMIT HANDLERS =================
+async function submitDinasLuar() {
+  const namaRuas = document.getElementById('dlRuas').value.trim();
+  const file = document.getElementById('dlFoto').files;
+  if (!namaRuas || !file) return showToast('Nama Ruas dan Foto wajib diisi.');
+  if (!state.gps.lat || (Date.now() - state.gps.ts > 10 * 60 * 1000)) {
+    bacaGPS(true);
+    return showToast('Titik GPS sedang diperbarui karena > 10 menit. Tunggu sebentar lalu kirim ulang.');
+  }
+  try {
+    const fotoBase64 = await compressImageFile(file, true);
+    await enqueueAndSend({
+      action: 'submitDinasLuar',
+      namaRuas,
+      kecamatan: document.getElementById('dlKecamatan').value,
+      lat: state.gps.lat,
+      lng: state.gps.lng,
+      dinasTerkait: document.getElementById('dlDinas').value,
+      kendaraan: document.getElementById('dlKendaraan').value,
+      fotoBase64
+    });
+    document.getElementById('dlRuas').value = '';
+    document.getElementById('dlFoto').value = '';
+    syncAll(true);
+  } catch (e) { showToast(e.message); }
+}
+
+async function submitReimburse() {
+  const idDinasLuar = document.getElementById('rbDinasLuar').value;
+  const ket = document.getElementById('rbKet').value.trim();
+  const nominal = document.getElementById('rbNominal').value;
+  const files = Array.from(document.getElementById('rbFotos').files).slice(0, 10);
+  if (!idDinasLuar || !ket || !nominal || !files.length) return showToast('Pilih Dinas Luar, isi keterangan, nominal, dan foto nota.');
+  try {
+    const fotos = [];
+    for (const f of files) fotos.push(await compressImageFile(f, false));
+    await enqueueAndSend({ action: 'submitReimburse', idDinasLuar, keteranganDinasLuar: ket, nominal, fotos });
+    document.getElementById('rbKet').value = '';
+    document.getElementById('rbNominal').value = '';
+    document.getElementById('rbFotos').value = '';
+    syncAll(true);
+  } catch (e) { showToast(e.message); }
+}
+
+function toggleLampiranIzin() {
+  document.getElementById('wrapLampiranIzin').classList.toggle('hidden', document.getElementById('ciJenis').value === 'CUTI');
+}
+
+async function submitCutiIzin() {
+  const jenis = document.getElementById('ciJenis').value;
+  const tglMulai = document.getElementById('ciMulai').value;
+  const tglSelesai = document.getElementById('ciSelesai').value;
+  const alasan = document.getElementById('ciAlasan').value.trim();
+  if (!tglMulai || !tglSelesai || !alasan) return showToast('Lengkapi tanggal dan alasan.');
+  let fotoBase64 = '';
+  const f = document.getElementById('ciFoto').files;
+  if (f && jenis !== 'CUTI') fotoBase64 = await compressImageFile(f, false);
+
+  await enqueueAndSend({
+    action: jenis === 'CUTI' ? 'submitCuti' : 'submitIzinSakit',
+    jenis, tglMulai, tglSelesai, alasan, fotoBase64
+  });
+  document.getElementById('ciAlasan').value = '';
+  syncAll(true);
+}
+
+async function submitResign() {
+  const tglEfektif = document.getElementById('rsTanggal').value;
+  const alasan = document.getElementById('rsAlasan').value.trim();
+  if (!tglEfektif || !alasan) return showToast('Tanggal efektif dan alasan wajib diisi.');
+  await enqueueAndSend({ action: 'submitResign', tglEfektif, alasan });
+  syncAll(true);
+}
+
+async function submitSaran() {
+  const isiSaran = document.getElementById('srIsi').value.trim();
+  if (!isiSaran) return showToast('Isi saran tidak boleh kosong.');
+  await enqueueAndSend({ action: 'submitSaran', kategori: document.getElementById('srKategori').value, isiSaran });
+  document.getElementById('srIsi').value = '';
+}
+
+async function submitAduan() {
+  const judulAduan = document.getElementById('adJudul').value.trim();
+  const isiAduan = document.getElementById('adIsi').value.trim();
+  if (!judulAduan || !isiAduan) return showToast('Judul dan detail aduan wajib diisi.');
+  let fotoBase64 = '';
+  const f = document.getElementById('adFoto').files;
+  if (f) fotoBase64 = await compressImageFile(f, false);
+  await enqueueAndSend({
+    action: 'submitAduan',
+    isAnonim: document.getElementById('adAnonim').checked,
+    judulAduan, isiAduan, fotoBase64
+  });
+  document.getElementById('adJudul').value = '';
+  document.getElementById('adIsi').value = '';
+}
+
+async function jawabApproval(tipe, idPengajuan, keputusan) {
+  const catatan = prompt('Catatan validator (opsional):') || '';
+  const res = await apiCall({
+    action: 'prosesApproval',
+    userId: state.user.userId,
+    deviceId: state.deviceId,
+    tipe, idPengajuan, keputusan, catatan
+  });
+  showToast(res.ok ? res.message : res.error);
+  if (res.ok) syncAll(true);
+}
+
+function openTab(name, btn) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.add('hidden'));
+  document.getElementById('pane_' + name).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (name === 'riwayat') renderRiwayat();
+}
+
+// ================= INIT & SERVICE WORKER =================
+window.addEventListener('online', () => {
+  document.getElementById('netBadge').textContent = 'Online';
+  processQueue();
+});
+window.addEventListener('offline', () => {
+  document.getElementById('netBadge').textContent = 'Offline';
+});
+
+(async function bootstrap() {
+  document.getElementById('verBadge').textContent = 'v' + VERSI_APP;
+  await initDeviceId();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  // Migrasi antrean lama dari localStorage bila ada
+  const oldQ = localStorage.getItem('pk_offline_queue');
+  if (oldQ) {
+    try {
+      const parsed = JSON.parse(oldQ);
+      for (const x of parsed) await idbPut('queue', x);
+      localStorage.removeItem('pk_offline_queue');
+    } catch (e) {}
+  }
+
+  if (localStorage.getItem('pk_bio_id')) {
+    document.getElementById('btnBioLogin').classList.remove('hidden');
+  }
+  initTouchChallenge('touchLogin', 'login');
+
+  const savedUser = localStorage.getItem('pk_user');
+  if (savedUser) {
+    const cachedDash = localStorage.getItem('pk_dashboard_cache');
+    if (cachedDash) {
+      state.dashboard = JSON.parse(cachedDash);
+      populateUI(state.dashboard);
+    }
+    onLoginSuccess(JSON.parse(savedUser));
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            showToast('Versi baru aplikasi siap! Muat ulang untuk memperbarui.');
+          }
+        });
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
