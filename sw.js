@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portal-karyawan-v3';
+const CACHE_NAME = 'portal-karyawan-v1';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', event => {
@@ -15,13 +15,11 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  // JANGAN pernah cache atau mencegat request ke Google Apps Script (/exec)
   if (url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com')) {
     return;
   }
   if (event.request.method !== 'GET') return;
 
-  // Network-First dengan timeout 4 detik
   event.respondWith(
     Promise.race([
       fetch(event.request).then(resp => {
