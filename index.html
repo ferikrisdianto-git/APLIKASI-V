@@ -32,9 +32,6 @@
     .tabs { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #cbd5e1; display:flex; overflow-x:auto; z-index:25; }
     .tab-btn { flex:1; min-width:68px; padding:9px 4px; font-size:11px; background:none; color:var(--muted); margin:0; border-radius:0; border-top:3px solid transparent; }
     .tab-btn.active { color:var(--accent); border-top-color:var(--accent); font-weight:700; }
-    .touch-box { position:relative; height:140px; background:#f8fafc; border:2px dashed #94a3b8; border-radius:10px; margin-top:8px; overflow:hidden; touch-action:none; }
-    .touch-dot { position:absolute; width:42px; height:42px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; cursor:pointer; user-select:none; }
-    .touch-dot.done { background:var(--ok); }
     .toast { position:fixed; top:60px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:8px; font-size:13px; z-index:99; box-shadow:0 4px 12px rgba(0,0,0,0.2); max-width:90%; text-align:center; }
     .banner { background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:10px 12px; border-radius:8px; font-size:13px; margin-bottom:12px; }
     .item { border-bottom:1px solid #e2e8f0; padding:10px 0; font-size:13px; }
@@ -62,7 +59,7 @@
 
 <div class="container">
   <div id="outdatedBanner" class="banner hidden">
-    Versi aplikasi Anda sudah usang. <button onclick="location.reload(true)" style="margin-top:6px;">Perbarui Sekarang</button>
+    Versi aplikasi Anda sudah usang. <button onclick="location.reload()" style="margin-top:6px;">Perbarui Sekarang</button>
   </div>
   <div id="queueBanner" class="banner hidden"></div>
 
@@ -80,8 +77,6 @@
         <input type="email" id="logEmail" placeholder="nama@email.com">
         <label>Kata Sandi</label>
         <input type="password" id="logSandi" placeholder="Masukkan kata sandi">
-        <label>Verifikasi Sentuh Layar (Ketuk 1 → 2 → 3)</label>
-        <div id="touchLogin" class="touch-box"></div>
         <button onclick="doLogin()">Masuk dengan Sandi</button>
         <button id="btnBioLogin" class="sec hidden" onclick="doBiometricLogin()">Masuk Cepat dengan Sidik Jari</button>
       </div>
@@ -94,8 +89,6 @@
         <input type="tel" id="regHp" placeholder="08xxxxxxxxxx">
         <label>Buat Kata Sandi (min. 6 karakter)</label>
         <input type="password" id="regSandi" placeholder="Minimal 6 karakter">
-        <label>Verifikasi Sentuh Layar (Ketuk 1 → 2 → 3)</label>
-        <div id="touchReg" class="touch-box"></div>
         <button class="ok" onclick="doDaftar()">Daftarkan Perangkat & Masuk</button>
       </div>
     </div>
@@ -166,7 +159,7 @@
       <button class="ok" onclick="submitCutiIzin()">Kirim Pengajuan</button>
     </div>
 
-    <!-- TAB: LAYANAN LAIN (RESIGN, SARAN, ADUAN, AKUN) -->
+    <!-- TAB: LAYANAN LAIN -->
     <div id="pane_lain" class="pane hidden">
       <div class="card">
         <h2>Pengajuan Resign (Minimal H-21)</h2>
@@ -230,7 +223,6 @@
   </div>
 </div>
 
-<!-- BOTTOM NAVIGATION -->
 <nav id="bottomTabs" class="tabs hidden">
   <button class="tab-btn active" onclick="openTab('dinas', this)">Dinas Luar</button>
   <button class="tab-btn" onclick="openTab('reimburse', this)">Reimburse</button>
@@ -242,7 +234,7 @@
 
 <script>
 const VERSI_APP = '1.0.0';
-const API_URL = 'https://script.google.com/macros/s/AKfycby_Vo2BRcPgqaByA0NJtNpkjij64b3TlqjtnBJaF23F-liJNrM1LKUzzRt5EWF8SKCE0w/exec'; // contoh: [suspicious link removed]
+const API_URL = 'https://script.google.com/macros/s/AKfycby_Vo2BRcPgqaByA0NJtNpkjij64b3TlqjtnBJaF23F-liJNrM1LKUzzRt5EWF8SKCE0w/exec';
 
 let state = {
   user: null,
@@ -250,11 +242,9 @@ let state = {
   cacheVer: '',
   dashboard: null,
   gps: { lat: null, lng: null, kecamatan: '', ts: 0 },
-  touch: { login: false, daftar: false },
   pollMs: 300000
 };
 
-// ================= INDEXEDDB (DEVICE ID + ANTREAN OFFLINE) =================
 const DB_NAME = 'portal_karyawan_db';
 function openDB() {
   return new Promise((res, rej) => {
@@ -304,48 +294,10 @@ async function initDeviceId() {
   let lsId = localStorage.getItem('pk_device_id');
   let dbId = null;
   try { dbId = await idbGet('kv', 'device_id'); } catch (e) {}
-  let id = lsId || dbId;
-  if (!id) {
-    id = 'DEV-' + crypto.randomUUID();
-  }
+  let id = lsId || dbId || ('DEV-' + crypto.randomUUID());
   localStorage.setItem('pk_device_id', id);
   try { await idbPut('kv', id, 'device_id'); } catch (e) {}
   state.deviceId = id;
-}
-
-// ================= TANTANGAN SENTUH LAYAR & WEBAUTHN =================
-function initTouchChallenge(containerId, key) {
-  state.touch[key] = false;
-  const box = document.getElementById(containerId);
-  box.innerHTML = '';
-  let step = 1;
-  const coords = [
-    { left: '12%', top: '18%' },
-    { left: '44%', top: '52%' },
-    { left: '74%', top: '20%' }
-  ].sort(() => Math.random() - 0.5);
-
-  [1, 5, 6].forEach((num, idx) => {
-    const dot = document.createElement('div');
-    dot.className = 'touch-dot';
-    dot.textContent = num;
-    dot.style.left = coords[idx].left;
-    dot.style.top = coords[idx].top;
-    dot.onclick = () => {
-      if (num === step) {
-        dot.classList.add('done');
-        step++;
-        if (step > 3) {
-          state.touch[key] = true;
-          showToast('Verifikasi sentuh layar berhasil!');
-        }
-      } else {
-        showToast('Urutan salah, mulai dari angka 1.');
-        initTouchChallenge(containerId, key);
-      }
-    };
-    box.appendChild(dot);
-  });
 }
 
 async function registerBiometric() {
@@ -399,7 +351,6 @@ async function doBiometricLogin() {
   }
 }
 
-// ================= API & KOMUNIKASI =================
 async function apiCall(payload) {
   payload.versi = VERSI_APP;
   const resp = await fetch(API_URL, {
@@ -421,38 +372,31 @@ function showToast(msg) {
   setTimeout(() => el.classList.add('hidden'), 3500);
 }
 
-// ================= AUTH FLOW =================
 function switchAuth(mode) {
   document.getElementById('formLogin').classList.toggle('hidden', mode !== 'login');
   document.getElementById('formDaftar').classList.toggle('hidden', mode !== 'daftar');
   document.getElementById('btnTabLogin').classList.toggle('sec', mode !== 'login');
   document.getElementById('btnTabDaftar').classList.toggle('sec', mode !== 'daftar');
-  if (mode === 'login') initTouchChallenge('touchLogin', 'login');
-  else initTouchChallenge('touchReg', 'daftar');
 }
 
 async function doDaftar() {
-  if (!state.touch.daftar) return showToast('Selesaikan tantangan sentuh 1 → 2 → 3 terlebih dahulu.');
   const res = await apiCall({
     action: 'daftarPertama',
     email: document.getElementById('regEmail').value.trim(),
     noHp: document.getElementById('regHp').value.trim(),
     sandi: document.getElementById('regSandi').value,
-    deviceId: state.deviceId,
-    touchVerified: true
+    deviceId: state.deviceId
   });
   if (res.ok) onLoginSuccess(res.user);
   else showToast(res.error);
 }
 
 async function doLogin() {
-  if (!state.touch.login) return showToast('Selesaikan tantangan sentuh 1 → 2 → 3 terlebih dahulu.');
   const res = await apiCall({
     action: 'login',
     email: document.getElementById('logEmail').value.trim(),
     sandi: document.getElementById('logSandi').value,
-    deviceId: state.deviceId,
-    touchVerified: true
+    deviceId: state.deviceId
   });
   if (res.ok) onLoginSuccess(res.user);
   else showToast(res.error);
@@ -464,8 +408,7 @@ async function doTambahEmail() {
     userId: state.user.userId,
     deviceId: state.deviceId,
     emailBaru: document.getElementById('addEmailVal').value.trim(),
-    noHp: document.getElementById('addEmailHp').value.trim(),
-    touchVerified: true
+    noHp: document.getElementById('addEmailHp').value.trim()
   });
   showToast(res.ok ? 'Email cadangan berhasil didaftarkan.' : res.error);
 }
@@ -481,14 +424,14 @@ function onLoginSuccess(user) {
 
   const minResign = new Date();
   minResign.setDate(minResign.getDate() + 21);
-  document.getElementById('rsTanggal').min = minResign.toISOString().split('T');
+  document.getElementById('rsTanggal').min = minResign.toISOString().split('T')[0];
 
   bacaGPS(false);
   syncAll(true);
   schedulePoll();
 }
 
-async function doLogout() {
+function doLogout() {
   localStorage.removeItem('pk_user');
   localStorage.removeItem('pk_dashboard_cache');
   state.user = null;
@@ -496,7 +439,6 @@ async function doLogout() {
   location.reload();
 }
 
-// ================= GPS, KOMPRESI FOTO, & VALIDASI WAKTU FOTO =================
 function bacaGPS(force) {
   if (!navigator.geolocation) return showToast('GPS tidak didukung browser ini.');
   document.getElementById('gpsInfo').textContent = 'Mengambil titik GPS akurat...';
@@ -540,7 +482,6 @@ function compressImageFile(file, check24h) {
   });
 }
 
-// ================= ANTREAN OFFLINE & SYNC =================
 const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('pk_sync') : null;
 if (bc) bc.onmessage = () => renderRiwayat();
 
@@ -575,7 +516,7 @@ async function processQueue() {
         showToast('Gagal kirim: ' + res.error);
       }
     } catch (e) {
-      break; // offline / jaringan putus
+      break;
     }
   }
   const banner = document.getElementById('queueBanner');
@@ -676,10 +617,9 @@ async function renderRiwayat() {
   el.innerHTML = html || 'Belum ada riwayat pengajuan.';
 }
 
-// ================= SUBMIT HANDLERS =================
 async function submitDinasLuar() {
   const namaRuas = document.getElementById('dlRuas').value.trim();
-  const file = document.getElementById('dlFoto').files;
+  const file = document.getElementById('dlFoto').files[0];
   if (!namaRuas || !file) return showToast('Nama Ruas dan Foto wajib diisi.');
   if (!state.gps.lat || (Date.now() - state.gps.ts > 10 * 60 * 1000)) {
     bacaGPS(true);
@@ -731,7 +671,7 @@ async function submitCutiIzin() {
   const alasan = document.getElementById('ciAlasan').value.trim();
   if (!tglMulai || !tglSelesai || !alasan) return showToast('Lengkapi tanggal dan alasan.');
   let fotoBase64 = '';
-  const f = document.getElementById('ciFoto').files;
+  const f = document.getElementById('ciFoto').files[0];
   if (f && jenis !== 'CUTI') fotoBase64 = await compressImageFile(f, false);
 
   await enqueueAndSend({
@@ -762,7 +702,7 @@ async function submitAduan() {
   const isiAduan = document.getElementById('adIsi').value.trim();
   if (!judulAduan || !isiAduan) return showToast('Judul dan detail aduan wajib diisi.');
   let fotoBase64 = '';
-  const f = document.getElementById('adFoto').files;
+  const f = document.getElementById('adFoto').files[0];
   if (f) fotoBase64 = await compressImageFile(f, false);
   await enqueueAndSend({
     action: 'submitAduan',
@@ -793,7 +733,6 @@ function openTab(name, btn) {
   if (name === 'riwayat') renderRiwayat();
 }
 
-// ================= INIT & SERVICE WORKER =================
 window.addEventListener('online', () => {
   document.getElementById('netBadge').textContent = 'Online';
   processQueue();
@@ -807,7 +746,6 @@ window.addEventListener('offline', () => {
   await initDeviceId();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-  // Migrasi antrean lama dari localStorage bila ada
   const oldQ = localStorage.getItem('pk_offline_queue');
   if (oldQ) {
     try {
@@ -820,7 +758,6 @@ window.addEventListener('offline', () => {
   if (localStorage.getItem('pk_bio_id')) {
     document.getElementById('btnBioLogin').classList.remove('hidden');
   }
-  initTouchChallenge('touchLogin', 'login');
 
   const savedUser = localStorage.getItem('pk_user');
   if (savedUser) {
