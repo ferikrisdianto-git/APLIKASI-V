@@ -4,67 +4,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https://drive.google.com https://lh3.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com;">
-  <meta name="theme-color" content="#ec2028">
+  <meta name="theme-color" content="#0f172a">
   <title>Portal Layanan Karyawan</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <style>
-    :root {
-      --bg:#f4f6f9; --card:#ffffff; --brand:#ec2028; --brand-dark:#b91c1c;
-      --navy:#0f172a; --accent:#2563eb; --ok:#16a34a; --warn:#d97706; --err:#dc2626;
-      --text:#1e293b; --muted:#64748b;
-    }
+    :root { --bg:#f1f5f9; --card:#ffffff; --primary:#0f172a; --accent:#2563eb; --ok:#16a34a; --warn:#d97706; --err:#dc2626; --text:#1e293b; --muted:#64748b; }
     * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:82px; }
-
-    /* Header SuperApp ala MyTelkomsel */
-    header {
-      background:linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 55%, var(--navy) 100%);
-      color:#fff; padding:16px 16px 26px; border-radius:0 0 22px 22px;
-      box-shadow:0 4px 14px rgba(236,32,40,0.22); position:sticky; top:0; z-index:20;
-    }
-    .hdr-top { display:flex; justify-content:space-between; align-items:center; }
-    header h1 { margin:0; font-size:17px; font-weight:800; letter-spacing:0.2px; }
-    .badge { font-size:11px; padding:3px 9px; border-radius:99px; background:rgba(255,255,255,0.2); color:#fff; font-weight:600; }
-
-    .container { max-width:540px; margin:-14px auto 14px; padding:0 12px; position:relative; z-index:21; }
-    .hero-card {
-      background:#fff; border-radius:16px; padding:14px 16px; margin-bottom:14px;
-      box-shadow:0 6px 18px rgba(15,23,42,0.08); display:flex; justify-content:space-between; align-items:center; gap:10px;
-    }
-    .hero-stat { text-align:right; }
-    .hero-stat .num { font-size:20px; font-weight:800; color:var(--brand); line-height:1.1; }
-    .hero-stat .lbl { font-size:11px; color:var(--muted); }
-
-    .card { background:var(--card); border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(15,23,42,0.05); }
-    h2 { margin:0 0 12px; font-size:16px; color:var(--navy); }
+    body { margin:0; background:var(--bg); color:var(--text); padding-bottom:76px; }
+    header { background:var(--primary); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:20; }
+    header h1 { margin:0; font-size:16px; font-weight:700; }
+    .badge { font-size:11px; padding:3px 8px; border-radius:99px; background:#1e293b; color:#e2e8f0; }
+    .container { max-width:540px; margin:14px auto; padding:0 12px; }
+    .card { background:var(--card); border-radius:12px; padding:16px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+    h2 { margin:0 0 12px; font-size:16px; }
     label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
-    input, select, textarea { width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; background:#fff; }
+    input, select, textarea { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; background:#fff; }
     textarea { min-height:80px; resize:vertical; }
-    button { width:100%; padding:12px 14px; border:none; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; background:var(--brand); color:#fff; margin-top:12px; }
+    button { width:100%; padding:11px 14px; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; background:var(--accent); color:#fff; margin-top:12px; }
     button.sec { background:#e2e8f0; color:var(--text); }
     button.ok { background:var(--ok); }
     button.err { background:var(--err); }
-    button.blue { background:var(--accent); }
     button:disabled { opacity:0.6; cursor:not-allowed; }
     .row { display:flex; gap:8px; }
     .row > * { flex:1; }
     .hidden { display:none !important; }
-    .file-hint { font-size:11px; color:var(--muted); margin-top:4px; }
-
-    /* Bottom Nav */
-    .tabs { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #e2e8f0; display:flex; z-index:25; box-shadow:0 -2px 10px rgba(0,0,0,0.05); }
-    .tab-btn { flex:1; padding:10px 4px; font-size:11px; background:none; color:var(--muted); margin:0; border-radius:0; border-top:3px solid transparent; font-weight:600; }
-    .tab-btn.active { color:var(--brand); border-top-color:var(--brand); font-weight:800; }
-    .tab-btn.center-pill { color:var(--brand); font-weight:800; }
-
-    /* Modal Dialog Layanan */
-    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; z-index:60; padding:16px; }
-    .modal-box { background:#fff; width:100%; max-width:420px; border-radius:18px; padding:18px; box-shadow:0 12px 32px rgba(0,0,0,0.25); }
-    .modal-box h3 { margin:0 0 8px; font-size:16px; color:var(--navy); }
-
-    .toast { position:fixed; top:70px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; padding:10px 16px; border-radius:10px; font-size:13px; z-index:99; box-shadow:0 4px 12px rgba(0,0,0,0.25); max-width:90%; text-align:center; }
-    .banner { background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:10px 12px; border-radius:10px; font-size:13px; margin-bottom:12px; }
+    .tabs { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #cbd5e1; display:flex; overflow-x:auto; z-index:25; }
+    .tab-btn { flex:1; min-width:68px; padding:9px 4px; font-size:11px; background:none; color:var(--muted); margin:0; border-radius:0; border-top:3px solid transparent; }
+    .tab-btn.active { color:var(--accent); border-top-color:var(--accent); font-weight:700; }
+    .touch-box { position:relative; height:140px; background:#f8fafc; border:2px dashed #94a3b8; border-radius:10px; margin-top:8px; overflow:hidden; touch-action:none; }
+    .touch-dot { position:absolute; width:42px; height:42px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; cursor:pointer; user-select:none; }
+    .touch-dot.done { background:var(--ok); }
+    .toast { position:fixed; top:60px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:8px; font-size:13px; z-index:99; box-shadow:0 4px 12px rgba(0,0,0,0.2); max-width:90%; text-align:center; }
+    .banner { background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:10px 12px; border-radius:8px; font-size:13px; margin-bottom:12px; }
     .item { border-bottom:1px solid #e2e8f0; padding:10px 0; font-size:13px; }
     .item:last-child { border-bottom:none; }
     .pill { display:inline-block; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:700; background:#e2e8f0; }
@@ -76,15 +48,13 @@
 <body>
 
 <header>
-  <div class="hdr-top">
-    <div>
-      <h1>Portal Karyawan</h1>
-      <div id="hdrUser" style="font-size:12px;opacity:0.9;">Silakan masuk untuk memulai</div>
-    </div>
-    <div style="display:flex;gap:6px;align-items:center;">
-      <span id="netBadge" class="badge">Online</span>
-      <span class="badge" id="verBadge">v1.1.0</span>
-    </div>
+  <div>
+    <h1>Portal Karyawan</h1>
+    <div id="hdrUser" style="font-size:11px;color:#94a3b8;">Belum masuk</div>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;">
+    <span id="netBadge" class="badge">Online</span>
+    <span class="badge" id="verBadge">v1.0.1</span>
   </div>
 </header>
 
@@ -92,7 +62,7 @@
 
 <div class="container">
   <div id="outdatedBanner" class="banner hidden">
-    Versi aplikasi Anda sudah usang. <button onclick="location.reload()" style="margin-top:6px;">Perbarui Sekarang</button>
+    Versi aplikasi Anda sudah usang. <button onclick="location.reload(true)" style="margin-top:6px;">Perbarui Sekarang</button>
   </div>
   <div id="queueBanner" class="banner hidden"></div>
 
@@ -107,21 +77,25 @@
       <div id="formLogin">
         <h2>Masuk Portal</h2>
         <label>Email Karyawan</label>
-        <input type="email" id="logEmail" placeholder="nama@email.com">
+        <input type="email" id="logEmail" placeholder="email.anda@gmail.com">
         <label>Kata Sandi</label>
         <input type="password" id="logSandi" placeholder="Masukkan kata sandi">
+        <label>Verifikasi Sentuh Layar (Ketuk 1 → 2 → 3)</label>
+        <div id="touchLogin" class="touch-box"></div>
         <button onclick="doLogin()">Masuk dengan Sandi</button>
         <button id="btnBioLogin" class="sec hidden" onclick="doBiometricLogin()">Masuk Cepat dengan Sidik Jari</button>
       </div>
 
       <div id="formDaftar" class="hidden">
         <h2>Pendaftaran Perangkat Pertama</h2>
-        <label>Email Karyawan (sesuai data HR)</label>
-        <input type="email" id="regEmail" placeholder="nama@email.com">
-        <label>Nomor HP Aktif (contoh: 0812... / 62812...)</label>
-        <input type="tel" id="regHp" placeholder="08xxxxxxxxxx">
+        <label>Nama Lengkap (sesuai data HRD)</label>
+        <input type="text" id="regNama" placeholder="Contoh: FERI KRISDIANTO">
+        <label>Email (bebas, gunakan email aktif Anda)</label>
+        <input type="email" id="regEmail" placeholder="email.anda@gmail.com">
         <label>Buat Kata Sandi (min. 6 karakter)</label>
         <input type="password" id="regSandi" placeholder="Minimal 6 karakter">
+        <label>Verifikasi Sentuh Layar (Ketuk 1 → 2 → 3)</label>
+        <div id="touchReg" class="touch-box"></div>
         <button class="ok" onclick="doDaftar()">Daftarkan Perangkat & Masuk</button>
       </div>
     </div>
@@ -129,19 +103,6 @@
 
   <!-- MAIN APP VIEW -->
   <div id="appView" class="hidden">
-    <!-- Hero Dashboard Card ala MyTelkomsel -->
-    <div class="hero-card">
-      <div>
-        <div id="heroNama" style="font-weight:800;font-size:15px;color:var(--navy);">-</div>
-        <div id="heroDivisi" style="font-size:12px;color:var(--muted);">-</div>
-        <button type="button" class="sec" style="margin-top:6px;padding:6px 10px;font-size:12px;width:auto;" onclick="bukaDialogLayanan()">+ Pilih Menu Layanan</button>
-      </div>
-      <div class="hero-stat">
-        <div class="num" id="lblSisaCuti">-</div>
-        <div class="lbl">Sisa Cuti (Hari)</div>
-      </div>
-    </div>
-
     <!-- TAB: DINAS LUAR -->
     <div id="pane_dinas" class="pane card">
       <h2>Rekam Dinas Luar</h2>
@@ -162,18 +123,32 @@
       <label>Kendaraan Operasional</label>
       <select id="dlKendaraan"></select>
 
-      <label>Foto / Dokumen Lapangan (1–10 file, Foto &lt; 24 jam)</label>
-      <input type="file" id="dlFoto" accept="image/*,.pdf,.doc,.docx" capture="environment" multiple onchange="updateFileCount('dlFoto','cntDl')">
-      <div id="cntDl" class="file-hint">0 / 10 file dipilih</div>
+      <label>Foto Bukti Lapangan (Kamera Langsung / &lt; 24 jam)</label>
+      <input type="file" id="dlFoto" accept="image/*" capture="environment">
 
       <button class="ok" onclick="submitDinasLuar()">Kirim Rekam Dinas Luar</button>
+    </div>
+
+    <!-- TAB: REIMBURSE -->
+    <div id="pane_reimburse" class="pane card hidden">
+      <h2>Form Reimburse</h2>
+      <label>Pilih Riwayat Dinas Luar (Maks 24 jam)</label>
+      <select id="rbDinasLuar"></select>
+      <label>Keterangan Dinas Luar</label>
+      <textarea id="rbKet" placeholder="Rincian keperluan dinas luar..."></textarea>
+      <label>Total Nominal (Rp)</label>
+      <input type="number" id="rbNominal" placeholder="50000">
+      <label>Foto Nota (Maks. 10 foto)</label>
+      <input type="file" id="rbFotos" accept="image/*" multiple>
+      <button class="ok" onclick="submitReimburse()">Ajukan Reimburse</button>
     </div>
 
     <!-- TAB: CUTI & IZIN -->
     <div id="pane_cuti" class="pane card hidden">
       <h2>Pengajuan Cuti & Izin/Sakit</h2>
+      <div style="font-size:12px;margin-bottom:8px;">Sisa Jatah Cuti Anda: <strong id="lblSisaCuti">-</strong> hari</div>
       <label>Jenis Pengajuan</label>
-      <select id="ciJenis">
+      <select id="ciJenis" onchange="toggleLampiranIzin()">
         <option value="CUTI">Cuti Tahunan (Co.Leader → HRD)</option>
         <option value="IZIN">Izin Pribadi (Co.Leader → HRD)</option>
         <option value="SAKIT">Sakit (Co.Leader → HRD)</option>
@@ -184,52 +159,25 @@
       </div>
       <label>Alasan</label>
       <textarea id="ciAlasan" placeholder="Jelaskan alasan pengajuan..."></textarea>
-      <label>Lampiran Foto / Surat Dokter / Dokumen (Maks. 10 file)</label>
-      <input type="file" id="ciFoto" accept="image/*,.pdf,.doc,.docx" multiple onchange="updateFileCount('ciFoto','cntCi')">
-      <div id="cntCi" class="file-hint">0 / 10 file dipilih</div>
+      <div id="wrapLampiranIzin" class="hidden">
+        <label>Lampiran Surat Dokter / Bukti (Opsional)</label>
+        <input type="file" id="ciFoto" accept="image/*,.pdf">
+      </div>
       <button class="ok" onclick="submitCutiIzin()">Kirim Pengajuan</button>
     </div>
 
-    <!-- TAB: MENU LAYANAN (TERKELOMPOK VIA KOTAK DIALOG DROPDOWN) -->
-    <div id="pane_layanan" class="pane hidden">
-      <div class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div style="font-size:11px;color:var(--muted);">Layanan Terpilih:</div>
-          <strong id="lblLayananAktif" style="font-size:14px;">Form Reimburse</strong>
-        </div>
-        <button type="button" class="sec" style="margin:0;width:auto;padding:8px 12px;font-size:12px;" onclick="bukaDialogLayanan()">Ganti Layanan</button>
-      </div>
-
-      <!-- SUB-FORM: REIMBURSE -->
-      <div id="svc_reimburse" class="svc-form card">
-        <h2>Form Reimburse</h2>
-        <label>Pilih Riwayat Dinas Luar (Maks 24 jam)</label>
-        <select id="rbDinasLuar"></select>
-        <label>Keterangan Dinas Luar</label>
-        <textarea id="rbKet" placeholder="Rincian keperluan dinas luar..."></textarea>
-        <label>Total Nominal (Rp)</label>
-        <input type="number" id="rbNominal" placeholder="50000">
-        <label>Foto Nota / Dokumen Pendukung (1–10 file)</label>
-        <input type="file" id="rbFotos" accept="image/*,.pdf,.doc,.docx" multiple onchange="updateFileCount('rbFotos','cntRb')">
-        <div id="cntRb" class="file-hint">0 / 10 file dipilih</div>
-        <button class="ok" onclick="submitReimburse()">Ajukan Reimburse</button>
-      </div>
-
-      <!-- SUB-FORM: RESIGN -->
-      <div id="svc_resign" class="svc-form card hidden">
+    <!-- TAB: LAYANAN LAIN (RESIGN, SARAN, ADUAN, AKUN) -->
+    <div id="pane_lain" class="pane hidden">
+      <div class="card">
         <h2>Pengajuan Resign (Minimal H-21)</h2>
         <label>Tanggal Efektif Pengunduran Diri</label>
         <input type="date" id="rsTanggal">
         <label>Alasan Pengunduran Diri</label>
         <textarea id="rsAlasan" placeholder="Alasan resign..."></textarea>
-        <label>Surat Resign / Dokumen Pendukung (Maks. 10 file)</label>
-        <input type="file" id="rsFotos" accept="image/*,.pdf,.doc,.docx" multiple onchange="updateFileCount('rsFotos','cntRs')">
-        <div id="cntRs" class="file-hint">0 / 10 file dipilih</div>
         <button class="err" onclick="submitResign()">Kirim Pengajuan Resign</button>
       </div>
 
-      <!-- SUB-FORM: SARAN & MASUKAN -->
-      <div id="svc_saran" class="svc-form card hidden">
+      <div class="card">
         <h2>Saran & Masukan</h2>
         <label>Kategori</label>
         <select id="srKategori">
@@ -239,34 +187,27 @@
         </select>
         <label>Isi Saran / Masukan</label>
         <textarea id="srIsi" placeholder="Tuliskan saran Anda..."></textarea>
-        <label>Lampiran Foto / Dokumen (Maks. 10 file)</label>
-        <input type="file" id="srFotos" accept="image/*,.pdf,.doc,.docx" multiple onchange="updateFileCount('srFotos','cntSr')">
-        <div id="cntSr" class="file-hint">0 / 10 file dipilih</div>
         <button onclick="submitSaran()">Kirim Saran</button>
       </div>
 
-      <!-- SUB-FORM: ADUAN -->
-      <div id="svc_aduan" class="svc-form card hidden">
+      <div class="card">
         <h2>Form Aduan</h2>
-        <label><input type="checkbox" id="adAnonim" style="width:auto;margin-right:6px;"> Kirim sebagai Anonim (Hanya Email dicatat)</label>
+        <label><input type="checkbox" id="adAnonim" style="width:auto;margin-right:6px;"> Kirim sebagai Anonim (Hanya Email dicatat di Sheet)</label>
         <label>Judul Aduan</label>
         <input type="text" id="adJudul" placeholder="Ringkasan aduan">
         <label>Detail Aduan</label>
         <textarea id="adIsi" placeholder="Jelaskan kronologi atau keluhan..."></textarea>
-        <label>Lampiran Foto / Bukti Dokumen (Maks. 10 file)</label>
-        <input type="file" id="adFoto" accept="image/*,.pdf,.doc,.docx" multiple onchange="updateFileCount('adFoto','cntAd')">
-        <div id="cntAd" class="file-hint">0 / 10 file dipilih</div>
+        <label>Lampiran Foto (Opsional)</label>
+        <input type="file" id="adFoto" accept="image/*,.pdf">
         <button onclick="submitAduan()">Kirim Aduan</button>
       </div>
 
-      <!-- SUB-FORM: AKUN & PERANGKAT -->
-      <div id="svc_akun" class="svc-form card hidden">
+      <div class="card">
         <h2>Pengaturan Akun & Perangkat</h2>
-        <label>Tambah Email Cadangan (Verifikasi No HP)</label>
+        <label>Tambah Email Cadangan</label>
         <input type="email" id="addEmailVal" placeholder="email.lain@gmail.com">
-        <input type="tel" id="addEmailHp" placeholder="Nomor HP aktif Anda" style="margin-top:6px;">
         <button class="sec" onclick="doTambahEmail()">Daftarkan Email Tambahan</button>
-        <button id="btnRegBio" class="blue" onclick="registerBiometric()">Aktifkan Kunci Sidik Jari (WebAuthn)</button>
+        <button id="btnRegBio" class="sec" onclick="registerBiometric()">Aktifkan Kunci Sidik Jari (WebAuthn)</button>
         <button class="err" onclick="doLogout()">Keluar (Logout)</button>
       </div>
     </div>
@@ -288,36 +229,19 @@
   </div>
 </div>
 
-<!-- KOTAK DIALOG DROPDOWN MENU LAYANAN -->
-<div id="layananModal" class="modal-backdrop hidden" onclick="if(event.target===this)tutupDialogLayanan()">
-  <div class="modal-box">
-    <h3>Pilih Jenis Menu Layanan</h3>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Pilih layanan yang ingin Anda buka:</div>
-    <select id="layananSelect">
-      <option value="reimburse">1. Form Reimburse (Nota Dinas Luar)</option>
-      <option value="resign">2. Pengajuan Resign (Minimal H-21)</option>
-      <option value="saran">3. Saran & Masukan</option>
-      <option value="aduan">4. Form Aduan (Tersedia Opsi Anonim)</option>
-      <option value="akun">5. Pengaturan Akun & Perangkat</option>
-    </select>
-    <div class="row" style="margin-top:12px;">
-      <button type="button" class="sec" style="margin-top:0;" onclick="tutupDialogLayanan()">Batal</button>
-      <button type="button" style="margin-top:0;" onclick="konfirmasiLayanan()">Buka Form</button>
-    </div>
-  </div>
-</div>
-
+<!-- BOTTOM NAVIGATION -->
 <nav id="bottomTabs" class="tabs hidden">
   <button class="tab-btn active" onclick="openTab('dinas', this)">Dinas Luar</button>
+  <button class="tab-btn" onclick="openTab('reimburse', this)">Reimburse</button>
   <button class="tab-btn" onclick="openTab('cuti', this)">Cuti/Izin</button>
-  <button class="tab-btn center-pill" onclick="bukaDialogLayanan(this)">Layanan</button>
+  <button class="tab-btn" onclick="openTab('lain', this)">Lainnya</button>
   <button class="tab-btn" onclick="openTab('riwayat', this)">Riwayat</button>
   <button id="btnTabApproval" class="tab-btn hidden" onclick="openTab('approval', this)">Approval</button>
 </nav>
 
 <script>
-const VERSI_APP = '1.1.0';
-const API_URL = 'https://script.google.com/macros/s/AKfycby_Vo2BRcPgqaByA0NJtNpkjij64b3TlqjtnBJaF23F-liJNrM1LKUzzRt5EWF8SKCE0w/exec';
+const VERSI_APP = '1.0.1';
+const API_URL = 'https://script.google.com/macros/s/AKfycby_Vo2BRcPgqaByA0NJtNpkjij64b3TlqjtnBJaF23F-liJNrM1LKUzzRt5EWF8SKCE0w/exec'; // contoh: [suspicious link removed]
 
 let state = {
   user: null,
@@ -325,9 +249,11 @@ let state = {
   cacheVer: '',
   dashboard: null,
   gps: { lat: null, lng: null, kecamatan: '', ts: 0 },
+  touch: { login: false, daftar: false },
   pollMs: 300000
 };
 
+// ================= INDEXEDDB (DEVICE ID + ANTREAN OFFLINE) =================
 const DB_NAME = 'portal_karyawan_db';
 function openDB() {
   return new Promise((res, rej) => {
@@ -377,10 +303,48 @@ async function initDeviceId() {
   let lsId = localStorage.getItem('pk_device_id');
   let dbId = null;
   try { dbId = await idbGet('kv', 'device_id'); } catch (e) {}
-  let id = lsId || dbId || ('DEV-' + crypto.randomUUID());
+  let id = lsId || dbId;
+  if (!id) {
+    id = 'DEV-' + crypto.randomUUID();
+  }
   localStorage.setItem('pk_device_id', id);
   try { await idbPut('kv', id, 'device_id'); } catch (e) {}
   state.deviceId = id;
+}
+
+// ================= TANTANGAN SENTUH LAYAR & WEBAUTHN =================
+function initTouchChallenge(containerId, key) {
+  state.touch[key] = false;
+  const box = document.getElementById(containerId);
+  box.innerHTML = '';
+  let step = 1;
+  const coords = [
+    { left: '12%', top: '18%' },
+    { left: '44%', top: '52%' },
+    { left: '74%', top: '20%' }
+  ].sort(() => Math.random() - 0.5);
+
+  [1-3].forEach((num, idx) => {
+    const dot = document.createElement('div');
+    dot.className = 'touch-dot';
+    dot.textContent = num;
+    dot.style.left = coords[idx].left;
+    dot.style.top = coords[idx].top;
+    dot.onclick = () => {
+      if (num === step) {
+        dot.classList.add('done');
+        step++;
+        if (step > 3) {
+          state.touch[key] = true;
+          showToast('Verifikasi sentuh layar berhasil!');
+        }
+      } else {
+        showToast('Urutan salah, mulai dari angka 1.');
+        initTouchChallenge(containerId, key);
+      }
+    };
+    box.appendChild(dot);
+  });
 }
 
 async function registerBiometric() {
@@ -434,6 +398,7 @@ async function doBiometricLogin() {
   }
 }
 
+// ================= API & KOMUNIKASI =================
 async function apiCall(payload) {
   payload.versi = VERSI_APP;
   const resp = await fetch(API_URL, {
@@ -455,31 +420,38 @@ function showToast(msg) {
   setTimeout(() => el.classList.add('hidden'), 3500);
 }
 
+// ================= AUTH FLOW =================
 function switchAuth(mode) {
   document.getElementById('formLogin').classList.toggle('hidden', mode !== 'login');
   document.getElementById('formDaftar').classList.toggle('hidden', mode !== 'daftar');
   document.getElementById('btnTabLogin').classList.toggle('sec', mode !== 'login');
   document.getElementById('btnTabDaftar').classList.toggle('sec', mode !== 'daftar');
+  if (mode === 'login') initTouchChallenge('touchLogin', 'login');
+  else initTouchChallenge('touchReg', 'daftar');
 }
 
 async function doDaftar() {
+  if (!state.touch.daftar) return showToast('Selesaikan tantangan sentuh 1 → 2 → 3 terlebih dahulu.');
   const res = await apiCall({
     action: 'daftarPertama',
+    namaLengkap: document.getElementById('regNama').value.trim(),
     email: document.getElementById('regEmail').value.trim(),
-    noHp: document.getElementById('regHp').value.trim(),
     sandi: document.getElementById('regSandi').value,
-    deviceId: state.deviceId
+    deviceId: state.deviceId,
+    touchVerified: true
   });
   if (res.ok) onLoginSuccess(res.user);
   else showToast(res.error);
 }
 
 async function doLogin() {
+  if (!state.touch.login) return showToast('Selesaikan tantangan sentuh 1 → 2 → 3 terlebih dahulu.');
   const res = await apiCall({
     action: 'login',
     email: document.getElementById('logEmail').value.trim(),
     sandi: document.getElementById('logSandi').value,
-    deviceId: state.deviceId
+    deviceId: state.deviceId,
+    touchVerified: true
   });
   if (res.ok) onLoginSuccess(res.user);
   else showToast(res.error);
@@ -491,7 +463,7 @@ async function doTambahEmail() {
     userId: state.user.userId,
     deviceId: state.deviceId,
     emailBaru: document.getElementById('addEmailVal').value.trim(),
-    noHp: document.getElementById('addEmailHp').value.trim()
+    touchVerified: true
   });
   showToast(res.ok ? 'Email cadangan berhasil didaftarkan.' : res.error);
 }
@@ -502,9 +474,7 @@ function onLoginSuccess(user) {
   document.getElementById('authView').classList.add('hidden');
   document.getElementById('appView').classList.remove('hidden');
   document.getElementById('bottomTabs').classList.remove('hidden');
-  document.getElementById('hdrUser').textContent = user.nama;
-  document.getElementById('heroNama').textContent = user.nama;
-  document.getElementById('heroDivisi').textContent = user.divisi + ' • ' + (user.jabatan || 'Karyawan');
+  document.getElementById('hdrUser').textContent = user.nama + ' (' + user.divisi + ')';
   document.getElementById('btnTabApproval').classList.toggle('hidden', !(user.isHRD || user.isCoLeader));
 
   const minResign = new Date();
@@ -516,7 +486,7 @@ function onLoginSuccess(user) {
   schedulePoll();
 }
 
-function doLogout() {
+async function doLogout() {
   localStorage.removeItem('pk_user');
   localStorage.removeItem('pk_dashboard_cache');
   state.user = null;
@@ -524,30 +494,7 @@ function doLogout() {
   location.reload();
 }
 
-// ================= DIALOG DROPDOWN MENU LAYANAN =================
-function bukaDialogLayanan() {
-  document.getElementById('layananModal').classList.remove('hidden');
-}
-
-function tutupDialogLayanan() {
-  document.getElementById('layananModal').classList.add('hidden');
-}
-
-function konfirmasiLayanan() {
-  const sel = document.getElementById('layananSelect');
-  const val = sel.value;
-  const label = sel.options[sel.selectedIndex].text.replace(/^\d+\.\s*/, '');
-
-  document.querySelectorAll('.svc-form').forEach(el => el.classList.add('hidden'));
-  document.getElementById('svc_' + val).classList.remove('hidden');
-  document.getElementById('lblLayananAktif').textContent = label;
-
-  tutupDialogLayanan();
-  const btnLayanan = document.querySelector('.tab-btn.center-pill');
-  openTab('layanan', btnLayanan);
-}
-
-// ================= GPS & MULTI-FILE (1–10 FILE) =================
+// ================= GPS, KOMPRESI FOTO, & VALIDASI WAKTU FOTO =================
 function bacaGPS(force) {
   if (!navigator.geolocation) return showToast('GPS tidak didukung browser ini.');
   document.getElementById('gpsInfo').textContent = 'Mengambil titik GPS akurat...';
@@ -568,30 +515,25 @@ function bacaGPS(force) {
   }, { enableHighAccuracy: true, timeout: 12000, maximumAge: force ? 0 : 60000 });
 }
 
-function updateFileCount(inputId, labelId) {
-  const files = document.getElementById(inputId).files;
-  const count = files ? files.length : 0;
-  const el = document.getElementById(labelId);
-  if (count > 10) {
-    el.textContent = count + ' file dipilih (Melebihi batas maksimal 10 file!)';
-    el.style.color = '#dc2626';
-  } else {
-    el.textContent = count + ' / 10 file dipilih';
-    el.style.color = '#64748b';
-  }
+function readFileAsDataUrl(file) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = e => res({ dataUrl: e.target.result, name: file.name });
+    reader.onerror = () => rej(new Error('Gagal membaca file.'));
+    reader.readAsDataURL(file);
+  });
 }
 
-function bacaSatuFile(file, check24h) {
+function compressImageFile(file, check24h) {
   return new Promise((res, rej) => {
-    const isImage = file.type && file.type.startsWith('image/');
-    if (check24h && isImage && file.lastModified && (Date.now() - file.lastModified > 24 * 60 * 60 * 1000)) {
-      return rej(new Error('Foto "' + file.name + '" berasal dari galeri > 24 jam lalu. Harap gunakan foto terbaru.'));
+    if (check24h && file.lastModified && (Date.now() - file.lastModified > 24 * 60 * 60 * 1000)) {
+      return rej(new Error('Foto berasal dari galeri > 24 jam lalu. Harap gunakan foto kamera terbaru.'));
+    }
+    if (!file.type.startsWith('image/')) {
+      return readFileAsDataUrl(file).then(obj => res(obj.dataUrl)).catch(rej);
     }
     const reader = new FileReader();
     reader.onload = e => {
-      if (!isImage) {
-        return res({ name: file.name, dataUrl: e.target.result });
-      }
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
@@ -600,31 +542,15 @@ function bacaSatuFile(file, check24h) {
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        res({ name: file.name, dataUrl: canvas.toDataURL('image/jpeg', 0.72) });
+        res(canvas.toDataURL('image/jpeg', 0.72));
       };
-      img.onerror = () => res({ name: file.name, dataUrl: e.target.result });
       img.src = e.target.result;
     };
-    reader.onerror = () => rej(new Error('Gagal membaca file ' + file.name));
     reader.readAsDataURL(file);
   });
 }
 
-async function prosesMultiFile(inputId, check24h, wajib) {
-  const files = Array.from(document.getElementById(inputId).files || []);
-  if (wajib && files.length === 0) {
-    throw new Error('Wajib mengunggah minimal 1 foto atau dokumen.');
-  }
-  if (files.length > 10) {
-    throw new Error('Maksimal 10 file yang diperbolehkan dalam satu pengajuan.');
-  }
-  const hasil = [];
-  for (const f of files) {
-    hasil.push(await bacaSatuFile(f, check24h));
-  }
-  return hasil;
-}
-
+// ================= ANTREAN OFFLINE & SYNC =================
 const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('pk_sync') : null;
 if (bc) bc.onmessage = () => renderRiwayat();
 
@@ -760,15 +686,17 @@ async function renderRiwayat() {
   el.innerHTML = html || 'Belum ada riwayat pengajuan.';
 }
 
+// ================= SUBMIT HANDLERS =================
 async function submitDinasLuar() {
   const namaRuas = document.getElementById('dlRuas').value.trim();
-  if (!namaRuas) return showToast('Nama Ruas wajib diisi.');
+  const file = document.getElementById('dlFoto').files;
+  if (!namaRuas || !file) return showToast('Nama Ruas dan Foto wajib diisi.');
   if (!state.gps.lat || (Date.now() - state.gps.ts > 10 * 60 * 1000)) {
     bacaGPS(true);
     return showToast('Titik GPS sedang diperbarui karena > 10 menit. Tunggu sebentar lalu kirim ulang.');
   }
   try {
-    const files = await prosesMultiFile('dlFoto', true, true);
+    const fotoBase64 = await compressImageFile(file, true);
     await enqueueAndSend({
       action: 'submitDinasLuar',
       namaRuas,
@@ -777,11 +705,10 @@ async function submitDinasLuar() {
       lng: state.gps.lng,
       dinasTerkait: document.getElementById('dlDinas').value,
       kendaraan: document.getElementById('dlKendaraan').value,
-      files
+      fotoBase64
     });
     document.getElementById('dlRuas').value = '';
     document.getElementById('dlFoto').value = '';
-    updateFileCount('dlFoto', 'cntDl');
     syncAll(true);
   } catch (e) { showToast(e.message); }
 }
@@ -790,16 +717,21 @@ async function submitReimburse() {
   const idDinasLuar = document.getElementById('rbDinasLuar').value;
   const ket = document.getElementById('rbKet').value.trim();
   const nominal = document.getElementById('rbNominal').value;
-  if (!idDinasLuar || !ket || !nominal) return showToast('Pilih Dinas Luar, isi keterangan, dan nominal.');
+  const files = Array.from(document.getElementById('rbFotos').files).slice(0, 10);
+  if (!idDinasLuar || !ket || !nominal || !files.length) return showToast('Pilih Dinas Luar, isi keterangan, nominal, dan foto nota.');
   try {
-    const files = await prosesMultiFile('rbFotos', false, true);
-    await enqueueAndSend({ action: 'submitReimburse', idDinasLuar, keteranganDinasLuar: ket, nominal, files });
+    const fotos = [];
+    for (const f of files) fotos.push(await compressImageFile(f, false));
+    await enqueueAndSend({ action: 'submitReimburse', idDinasLuar, keteranganDinasLuar: ket, nominal, fotos });
     document.getElementById('rbKet').value = '';
     document.getElementById('rbNominal').value = '';
     document.getElementById('rbFotos').value = '';
-    updateFileCount('rbFotos', 'cntRb');
     syncAll(true);
   } catch (e) { showToast(e.message); }
+}
+
+function toggleLampiranIzin() {
+  document.getElementById('wrapLampiranIzin').classList.toggle('hidden', document.getElementById('ciJenis').value === 'CUTI');
 }
 
 async function submitCutiIzin() {
@@ -808,61 +740,47 @@ async function submitCutiIzin() {
   const tglSelesai = document.getElementById('ciSelesai').value;
   const alasan = document.getElementById('ciAlasan').value.trim();
   if (!tglMulai || !tglSelesai || !alasan) return showToast('Lengkapi tanggal dan alasan.');
-  try {
-    const files = await prosesMultiFile('ciFoto', false, false);
-    await enqueueAndSend({
-      action: jenis === 'CUTI' ? 'submitCuti' : 'submitIzinSakit',
-      jenis, tglMulai, tglSelesai, alasan, files
-    });
-    document.getElementById('ciAlasan').value = '';
-    document.getElementById('ciFoto').value = '';
-    updateFileCount('ciFoto', 'cntCi');
-    syncAll(true);
-  } catch (e) { showToast(e.message); }
+  let fotoBase64 = '';
+  const f = document.getElementById('ciFoto').files;
+  if (f && jenis !== 'CUTI') fotoBase64 = await compressImageFile(f, false);
+
+  await enqueueAndSend({
+    action: jenis === 'CUTI' ? 'submitCuti' : 'submitIzinSakit',
+    jenis, tglMulai, tglSelesai, alasan, fotoBase64
+  });
+  document.getElementById('ciAlasan').value = '';
+  syncAll(true);
 }
 
 async function submitResign() {
   const tglEfektif = document.getElementById('rsTanggal').value;
   const alasan = document.getElementById('rsAlasan').value.trim();
   if (!tglEfektif || !alasan) return showToast('Tanggal efektif dan alasan wajib diisi.');
-  try {
-    const files = await prosesMultiFile('rsFotos', false, false);
-    await enqueueAndSend({ action: 'submitResign', tglEfektif, alasan, files });
-    document.getElementById('rsAlasan').value = '';
-    document.getElementById('rsFotos').value = '';
-    updateFileCount('rsFotos', 'cntRs');
-    syncAll(true);
-  } catch (e) { showToast(e.message); }
+  await enqueueAndSend({ action: 'submitResign', tglEfektif, alasan });
+  syncAll(true);
 }
 
 async function submitSaran() {
   const isiSaran = document.getElementById('srIsi').value.trim();
   if (!isiSaran) return showToast('Isi saran tidak boleh kosong.');
-  try {
-    const files = await prosesMultiFile('srFotos', false, false);
-    await enqueueAndSend({ action: 'submitSaran', kategori: document.getElementById('srKategori').value, isiSaran, files });
-    document.getElementById('srIsi').value = '';
-    document.getElementById('srFotos').value = '';
-    updateFileCount('srFotos', 'cntSr');
-  } catch (e) { showToast(e.message); }
+  await enqueueAndSend({ action: 'submitSaran', kategori: document.getElementById('srKategori').value, isiSaran });
+  document.getElementById('srIsi').value = '';
 }
 
 async function submitAduan() {
   const judulAduan = document.getElementById('adJudul').value.trim();
   const isiAduan = document.getElementById('adIsi').value.trim();
   if (!judulAduan || !isiAduan) return showToast('Judul dan detail aduan wajib diisi.');
-  try {
-    const files = await prosesMultiFile('adFoto', false, false);
-    await enqueueAndSend({
-      action: 'submitAduan',
-      isAnonim: document.getElementById('adAnonim').checked,
-      judulAduan, isiAduan, files
-    });
-    document.getElementById('adJudul').value = '';
-    document.getElementById('adIsi').value = '';
-    document.getElementById('adFoto').value = '';
-    updateFileCount('adFoto', 'cntAd');
-  } catch (e) { showToast(e.message); }
+  let fotoBase64 = '';
+  const f = document.getElementById('adFoto').files;
+  if (f) fotoBase64 = await compressImageFile(f, false);
+  await enqueueAndSend({
+    action: 'submitAduan',
+    isAnonim: document.getElementById('adAnonim').checked,
+    judulAduan, isiAduan, fotoBase64
+  });
+  document.getElementById('adJudul').value = '';
+  document.getElementById('adIsi').value = '';
 }
 
 async function jawabApproval(tipe, idPengajuan, keputusan) {
@@ -881,10 +799,11 @@ function openTab(name, btn) {
   document.querySelectorAll('.pane').forEach(p => p.classList.add('hidden'));
   document.getElementById('pane_' + name).classList.remove('hidden');
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  btn.classList.add('active');
   if (name === 'riwayat') renderRiwayat();
 }
 
+// ================= INIT & SERVICE WORKER =================
 window.addEventListener('online', () => {
   document.getElementById('netBadge').textContent = 'Online';
   processQueue();
@@ -910,6 +829,7 @@ window.addEventListener('offline', () => {
   if (localStorage.getItem('pk_bio_id')) {
     document.getElementById('btnBioLogin').classList.remove('hidden');
   }
+  initTouchChallenge('touchLogin', 'login');
 
   const savedUser = localStorage.getItem('pk_user');
   if (savedUser) {
